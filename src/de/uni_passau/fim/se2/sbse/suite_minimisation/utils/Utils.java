@@ -19,9 +19,13 @@ public class Utils {
     public static boolean[][] parseCoverageMatrix(File matrixFile) throws IOException {
         List<String> matrix = Files.readAllLines(matrixFile.toPath());
 
-        // Remove outer brackets
-        matrix.removeFirst();
-        matrix.removeLast();
+        // Remove outer brackets (Java 17 compatible)
+        if (!matrix.isEmpty()) {
+            matrix.remove(0);
+        }
+        if (!matrix.isEmpty()) {
+            matrix.remove(matrix.size() - 1);
+        }
 
         // Initialize 2D boolean array
         boolean[][] parsedMatrix = new boolean[matrix.size()][];
