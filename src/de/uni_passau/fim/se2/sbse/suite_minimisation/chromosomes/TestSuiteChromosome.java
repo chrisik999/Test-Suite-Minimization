@@ -17,8 +17,8 @@ public class TestSuiteChromosome extends Chromosome<TestSuiteChromosome> {
     private final boolean[] genes;
 
     public TestSuiteChromosome(final boolean[] genes,
-                               final Mutation<TestSuiteChromosome> mutation,
-                               final Crossover<TestSuiteChromosome> crossover) {
+            final Mutation<TestSuiteChromosome> mutation,
+            final Crossover<TestSuiteChromosome> crossover) {
         super(mutation, crossover);
         if (genes == null || genes.length == 0) {
             throw new IllegalArgumentException("Genes must be non-null and non-empty");
@@ -34,7 +34,8 @@ public class TestSuiteChromosome extends Chromosome<TestSuiteChromosome> {
 
     private void ensureAtLeastOneSelected() {
         for (boolean g : genes) {
-            if (g) return;
+            if (g)
+                return;
         }
         // If none selected, select first by default.
         genes[0] = true;
@@ -58,14 +59,17 @@ public class TestSuiteChromosome extends Chromosome<TestSuiteChromosome> {
 
     public int selectedCount() {
         int c = 0;
-        for (boolean g : genes) if (g) c++;
+        for (boolean g : genes)
+            if (g)
+                c++;
         return c;
     }
 
     public List<Integer> selectedIndices() {
         final List<Integer> idx = new ArrayList<>();
         for (int i = 0; i < genes.length; i++) {
-            if (genes[i]) idx.add(i);
+            if (genes[i])
+                idx.add(i);
         }
         return idx;
     }
@@ -82,8 +86,10 @@ public class TestSuiteChromosome extends Chromosome<TestSuiteChromosome> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
         TestSuiteChromosome that = (TestSuiteChromosome) o;
         return Arrays.equals(genes, that.genes);
     }

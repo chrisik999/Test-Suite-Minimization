@@ -25,13 +25,13 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
     private final int populationSize;
 
     public NSGA2(final Random random,
-                 final StoppingCondition stoppingCondition,
-                 final ChromosomeGenerator<C> generator,
-                 final Mutation<C> mutation,
-                 final Crossover<C> crossover,
-                 final MaximizingFitnessFunction<C> coverage,
-                 final MinimizingFitnessFunction<C> size,
-                 final int populationSize) {
+            final StoppingCondition stoppingCondition,
+            final ChromosomeGenerator<C> generator,
+            final Mutation<C> mutation,
+            final Crossover<C> crossover,
+            final MaximizingFitnessFunction<C> coverage,
+            final MinimizingFitnessFunction<C> size,
+            final int populationSize) {
         this.random = random;
         this.stoppingCondition = stoppingCondition;
         this.generator = generator;
@@ -61,13 +61,15 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
             final Map<C, Integer> rank = new HashMap<>();
             final Map<C, Double> crowd = new HashMap<>();
             final List<List<C>> fronts = fastNonDominatedSort(population, rank);
-            for (List<C> f : fronts) computeCrowdingDistance(f, crowd);
+            for (List<C> f : fronts)
+                computeCrowdingDistance(f, crowd);
 
             final Comparator<C> crowdComparator = (a, b) -> {
                 // Comparator should return >0 if 'a' is better than 'b'
                 final int ra = rank.get(a);
                 final int rb = rank.get(b);
-                if (ra != rb) return Integer.compare(rb, ra); // smaller rank is better
+                if (ra != rb)
+                    return Integer.compare(rb, ra); // smaller rank is better
                 final double ca = crowd.getOrDefault(a, 0.0);
                 final double cb = crowd.getOrDefault(b, 0.0);
                 return Double.compare(ca, cb); // larger crowding is better
@@ -89,7 +91,8 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
                 size.applyAsDouble(c1);
                 notifyFitnessEvaluation();
                 offspring.add(c1);
-                if (offspring.size() >= populationSize || searchMustStop()) break;
+                if (offspring.size() >= populationSize || searchMustStop())
+                    break;
 
                 cov.applyAsDouble(c2);
                 size.applyAsDouble(c2);
@@ -114,8 +117,10 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
                     // Sort by crowding distance descending
                     front.sort((a, b) -> Double.compare(crowdFront.get(b), crowdFront.get(a)));
                     for (C ind : front) {
-                        if (population.size() < populationSize) population.add(ind);
-                        else break;
+                        if (population.size() < populationSize)
+                            population.add(ind);
+                        else
+                            break;
                     }
                     break;
                 }
@@ -140,12 +145,14 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
         final List<List<C>> fronts = new ArrayList<>();
         fronts.add(new ArrayList<>());
 
-        for (int i = 0; i < n; i++) S.add(new HashSet<>());
+        for (int i = 0; i < n; i++)
+            S.add(new HashSet<>());
 
         for (int p = 0; p < n; p++) {
             int np = 0;
             for (int q = 0; q < n; q++) {
-                if (p == q) continue;
+                if (p == q)
+                    continue;
                 final C cp = pop.get(p);
                 final C cq = pop.get(q);
                 if (dominates(cp, cq)) {
@@ -170,11 +177,13 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
                     nDom[q]--;
                     if (nDom[q] == 0) {
                         outRank.put(pop.get(q), i + 1);
-                        if (!next.contains(pop.get(q))) next.add(pop.get(q));
+                        if (!next.contains(pop.get(q)))
+                            next.add(pop.get(q));
                     }
                 }
             }
-            if (!next.isEmpty()) fronts.add(next);
+            if (!next.isEmpty())
+                fronts.add(next);
             i++;
         }
         return fronts;
@@ -191,9 +200,11 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
     }
 
     private void computeCrowdingDistance(final List<C> front, final Map<C, Double> out) {
-        if (front.isEmpty()) return;
+        if (front.isEmpty())
+            return;
         final int m = front.size();
-        for (C c : front) out.put(c, 0.0);
+        for (C c : front)
+            out.put(c, 0.0);
 
         // Objective 1: coverage (maximize)
         final List<C> byCov = new ArrayList<>(front);

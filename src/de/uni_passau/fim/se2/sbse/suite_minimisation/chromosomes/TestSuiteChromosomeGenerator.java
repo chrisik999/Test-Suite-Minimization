@@ -13,10 +13,11 @@ public class TestSuiteChromosomeGenerator implements ChromosomeGenerator<TestSui
     private final Crossover<TestSuiteChromosome> crossover;
 
     public TestSuiteChromosomeGenerator(final int numberTestCases,
-                                        final Random random,
-                                        final Mutation<TestSuiteChromosome> mutation,
-                                        final Crossover<TestSuiteChromosome> crossover) {
-        if (numberTestCases <= 0) throw new IllegalArgumentException("numberTestCases must be > 0");
+            final Random random,
+            final Mutation<TestSuiteChromosome> mutation,
+            final Crossover<TestSuiteChromosome> crossover) {
+        if (numberTestCases <= 0)
+            throw new IllegalArgumentException("numberTestCases must be > 0");
         this.numberTestCases = numberTestCases;
         this.random = random;
         this.mutation = mutation;
@@ -26,7 +27,8 @@ public class TestSuiteChromosomeGenerator implements ChromosomeGenerator<TestSui
     @Override
     public TestSuiteChromosome get() {
         boolean[] genes = new boolean[numberTestCases];
-        // Random non-empty subset: for each gene include with p=0.5, then ensure at least one.
+        // Random non-empty subset: for each gene include with p=0.5, then ensure at
+        // least one.
         boolean any = false;
         for (int i = 0; i < numberTestCases; i++) {
             genes[i] = random.nextBoolean();

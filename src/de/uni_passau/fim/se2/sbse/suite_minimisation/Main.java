@@ -19,48 +19,35 @@ import static java.util.stream.Collectors.summarizingDouble;
 
 public class Main implements Callable<Integer> {
 
-    @CommandLine.Option(
-            names = {"-c", "--class"},
-            description = "The name of the class under test.",
-            required = true)
+    @CommandLine.Option(names = { "-c", "--class" }, description = "The name of the class under test.", required = true)
     private String className;
 
-    @CommandLine.Option(
-            names = {"-p", "--package"},
-            description = "The package containing the class under test.",
-            defaultValue = "de.uni_passau.fim.se2.sbse.suite_minimisation.examples")
+    @CommandLine.Option(names = { "-p",
+            "--package" }, description = "The package containing the class under test.", defaultValue = "de.uni_passau.fim.se2.sbse.suite_minimisation.examples")
     private String packageName;
 
-    @CommandLine.Option(
-            names = {"-f", "--max-evaluations"},
-            description = "The maximum number of fitness evaluations.",
-            defaultValue = "1000")
+    @CommandLine.Option(names = { "-f",
+            "--max-evaluations" }, description = "The maximum number of fitness evaluations.", defaultValue = "1000")
     private int maxEvaluations;
 
-    @CommandLine.Option(
-            names = {"-r", "--repetitions"},
-            description = "The number of search repetitions to perform.",
-            defaultValue = "10")
+    @CommandLine.Option(names = { "-r",
+            "--repetitions" }, description = "The number of search repetitions to perform.", defaultValue = "10")
     private int repetitions;
 
-    @CommandLine.Option(
-            names = {"-s", "--seed"},
-            description = "Use a fixed RNG seed.")
+    @CommandLine.Option(names = { "-s", "--seed" }, description = "Use a fixed RNG seed.")
     public void setSeed(int seed) {
         Randomness.random().setSeed(seed);
     }
 
-    @CommandLine.Parameters(
-            paramLabel = "algorithms",
-            description = "The search algorithms to use.",
-            arity = "1...",
-            converter = AlgorithmConverter.class)
+    @CommandLine.Parameters(paramLabel = "algorithms", description = "The search algorithms to use.", arity = "1...", converter = AlgorithmConverter.class)
     private List<SearchAlgorithmType> algorithms;
 
     /**
-     * The names of the test cases (corresponding to the coverage matrix). That is, for and index
+     * The names of the test cases (corresponding to the coverage matrix). That is,
+     * for and index
      * {@code i}, {@code testCases[i]} tells the name of the ith test case and
-     * {@code coverageMatrix[i]} tells which lines of code are covered by the ith test case.
+     * {@code coverageMatrix[i]} tells which lines of code are covered by the ith
+     * test case.
      */
     private String[] testCases;
 
@@ -74,14 +61,14 @@ public class Main implements Callable<Integer> {
      */
     private AlgorithmBuilder algorithmBuilder;
 
-
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
         System.exit(exitCode);
     }
 
     /**
-     * Executes the specified search algorithms and prints a summary of the obtained results.
+     * Executes the specified search algorithms and prints a summary of the obtained
+     * results.
      *
      * @return The exit code of the application
      */
@@ -103,7 +90,8 @@ public class Main implements Callable<Integer> {
     }
 
     /**
-     * Starts the command line tool, running the specified algorithms and returns the results.
+     * Starts the command line tool, running the specified algorithms and returns
+     * the results.
      *
      * @return the results
      */
@@ -123,12 +111,14 @@ public class Main implements Callable<Integer> {
     }
 
     private List<RepetitionStats> repeatSearch(final GeneticAlgorithm<? extends Chromosome<?>> algorithm) {
-        // Normalized fitness functions that compute the coverage and size of a test suite.
+        // Normalized fitness functions that compute the coverage and size of a test
+        // suite.
         final FitnessFunction<? extends Chromosome<?>> coverageFF = algorithmBuilder.getCoverageFF();
         final FitnessFunction<? extends Chromosome<?>> sizeFF = algorithmBuilder.getSizeFF();
 
-        // Coordinates for the reference point when computing the hyper-volume of a Pareto front.
-        final double covRef = 0.0;  // worst possible coverage (0%)
+        // Coordinates for the reference point when computing the hyper-volume of a
+        // Pareto front.
+        final double covRef = 0.0; // worst possible coverage (0%)
         final double sizeRef = 1.0; // worst possible size (100%)
 
         final var list = new ArrayList<RepetitionStats>(repetitions);
@@ -160,23 +150,29 @@ public class Main implements Callable<Integer> {
     }
 
     /**
-     * Extracts the test case names from the given test suite chromosome. This chromosome has been
-     * generated and returned by your search algorithm as part of the Pareto-front. The chromosome
+     * Extracts the test case names from the given test suite chromosome. This
+     * chromosome has been
+     * generated and returned by your search algorithm as part of the Pareto-front.
+     * The chromosome
      * represents a test suite comprises a some test cases.
      *
      * @param testSuiteChromosome the test suite chromosome
-     * @return the names of the test cases in the test suite represented by the chromosome
-     * @apiNote The input type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
-     * @implSpec The names of these test cases shall be retrieved from the {@code testCases}
-     * array of this class. Due to the wildcard in the input type, you will need to downcast to your
-     * custom chromosome type before you can do so.
+     * @return the names of the test cases in the test suite represented by the
+     *         chromosome
+     * @apiNote The input type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
+     * @implSpec The names of these test cases shall be retrieved from the
+     *           {@code testCases}
+     *           array of this class. Due to the wildcard in the input type, you
+     *           will need to downcast to your
+     *           custom chromosome type before you can do so.
      */
     @SuppressWarnings("unchecked")
     List<String> getTestCaseNamesFrom(final Chromosome<?> testSuiteChromosome) {
-        final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts =
-                (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) testSuiteChromosome;
+        final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts = (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) testSuiteChromosome;
         final var idx = ts.selectedIndices();
         final var names = new ArrayList<String>(idx.size());
         for (int i : idx) {
@@ -186,16 +182,20 @@ public class Main implements Callable<Integer> {
     }
 
     /**
-     * Takes the given test suite chromosome as input and returns its relative/normalized coverage.
+     * Takes the given test suite chromosome as input and returns its
+     * relative/normalized coverage.
      *
      * @param testSuiteChromosome the test suite chromosome
      * @return the relative coverage of the test suite
-     * @apiNote The input type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
+     * @apiNote The input type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
      * @implSpec As a consequence of the wildcard type, you'll need to downcast the
-     * `testSuiteChromosome` to your own chromosome type. If you want to reuse the `coverageFF`
-     * field of this class, you also need to cast the fitness function.
+     *           `testSuiteChromosome` to your own chromosome type. If you want to
+     *           reuse the `coverageFF`
+     *           field of this class, you also need to cast the fitness function.
      */
     @SuppressWarnings("unchecked")
     double getCoverageOf(final Chromosome<?> testSuiteChromosome) {
@@ -204,16 +204,20 @@ public class Main implements Callable<Integer> {
     }
 
     /**
-     * Takes the given test suite chromosome as input and returns its relative/normalized size.
+     * Takes the given test suite chromosome as input and returns its
+     * relative/normalized size.
      *
      * @param testSuiteChromosome the test suite chromosome
      * @return the relative size of the test suite
-     * @apiNote The input type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
+     * @apiNote The input type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
      * @implSpec As a consequence of the wildcard type, you'll need to downcast the
-     * `testSuiteChromosome` to your own chromosome type. If you want to reuse the `sizeFF` field of
-     * this class, you also need to cast the fitness function.
+     *           `testSuiteChromosome` to your own chromosome type. If you want to
+     *           reuse the `sizeFF` field of
+     *           this class, you also need to cast the fitness function.
      */
     @SuppressWarnings("unchecked")
     double getSizeOf(final Chromosome<?> testSuiteChromosome) {
@@ -221,11 +225,11 @@ public class Main implements Callable<Integer> {
         return ff.applyAsDouble((Chromosome<?>) testSuiteChromosome);
     }
 
-
     /**
      * Initializes the coverage matrix and the test case names.
      *
-     * @throws Exception if an error occurs while initializing the coverage matrix and the test case names
+     * @throws Exception if an error occurs while initializing the coverage matrix
+     *                   and the test case names
      */
     private void setCoverageMatrixAndTestCaseNames() throws Exception {
         final String fullyQualifiedClassName = packageName + "." + className;
@@ -249,7 +253,8 @@ public class Main implements Callable<Integer> {
     }
 
     /**
-     * Formats the given duration in milliseconds as {@code HH:MM:SS:ssss}. The fractional part of
+     * Formats the given duration in milliseconds as {@code HH:MM:SS:ssss}. The
+     * fractional part of
      * the duration is removed.
      *
      * @param fractionalMillis the duration
@@ -260,7 +265,8 @@ public class Main implements Callable<Integer> {
     }
 
     /**
-     * Container class reporting statistics about test suites, namely the names of its test cases,
+     * Container class reporting statistics about test suites, namely the names of
+     * its test cases,
      * its coverage and size.
      */
     public record TestSuiteStats(List<String> testCaseNames, double coverage, double size) {
@@ -300,8 +306,7 @@ public class Main implements Callable<Integer> {
     public record RepetitionStats(int repetition, List<TestSuiteStats> testSuiteStats, double hyperVolume) {
 
         private static final String INDENT1 = " * ";
-        private static final Comparator<TestSuiteStats> byCoverage =
-                Comparator.comparingDouble(ts -> ts.coverage);
+        private static final Comparator<TestSuiteStats> byCoverage = Comparator.comparingDouble(ts -> ts.coverage);
 
         public RepetitionStats(
                 final int repetition,
@@ -383,7 +388,8 @@ public class Main implements Callable<Integer> {
 }
 
 /**
- * Converts supplied cli parameters to the respective {@link SearchAlgorithmType}.
+ * Converts supplied cli parameters to the respective
+ * {@link SearchAlgorithmType}.
  */
 final class AlgorithmConverter implements CommandLine.ITypeConverter<SearchAlgorithmType> {
     @Override

@@ -21,20 +21,24 @@ public class AlgorithmBuilder {
     private final StoppingCondition stoppingCondition;
 
     /**
-     * The coverage matrix to use. Every row in the matrix represents a test case and every column
-     * represents a line in the CUT. An entry {@code matrix[i][j] == true} indicates that test case
+     * The coverage matrix to use. Every row in the matrix represents a test case
+     * and every column
+     * represents a line in the CUT. An entry {@code matrix[i][j] == true} indicates
+     * that test case
      * {@code i} covers line {@code j}. The matrix is rectangular.
      */
     private final boolean[][] coverageMatrix;
 
     /**
-     * The number of test cases in the test suite (corresponds to the number of rows in the {@code
+     * The number of test cases in the test suite (corresponds to the number of rows
+     * in the {@code
      * coverageMatrix} and the length of the {@code testCaseNames} array).
      */
     private final int numberTestCases;
 
     /**
-     * The number of lines in the system under test (corresponds to the number of columns in the
+     * The number of lines in the system under test (corresponds to the number of
+     * columns in the
      * {@code coverageMatrix}).
      */
     private final int numberLines;
@@ -45,13 +49,14 @@ public class AlgorithmBuilder {
     private final MinimizingFitnessFunction<? extends Chromosome<?>> sizeFF;
 
     /**
-     * A normalizing fitness function measuring the coverage of test suite chromosomes.
+     * A normalizing fitness function measuring the coverage of test suite
+     * chromosomes.
      */
     private final MaximizingFitnessFunction<? extends Chromosome<?>> coverageFF;
 
     public AlgorithmBuilder(final Random random,
-                            final StoppingCondition stoppingCondition,
-                            final boolean[][] coverageMatrix) {
+            final StoppingCondition stoppingCondition,
+            final boolean[][] coverageMatrix) {
         this.random = random;
         this.stoppingCondition = stoppingCondition;
         this.coverageMatrix = coverageMatrix;
@@ -62,42 +67,52 @@ public class AlgorithmBuilder {
     }
 
     /**
-     * Creates a new normalizing fitness function that measures the size of a given test suite chromosome.
+     * Creates a new normalizing fitness function that measures the size of a given
+     * test suite chromosome.
      *
      * @return the test suite size fitness function
-     * @apiNote The return type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
-     * @implSpec When implementing this method, you can instantiate your custom subclasses such as
-     * {@code FitnessFunction} as usual. No need to use the wildcard type "{@code ?}" yourself. The
-     * fitness function shall be normalizing. The overall number of test cases can be retrieved from
-     * the `numberTestCases` field.
+     * @apiNote The return type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
+     * @implSpec When implementing this method, you can instantiate your custom
+     *           subclasses such as
+     *           {@code FitnessFunction} as usual. No need to use the wildcard type
+     *           "{@code ?}" yourself. The
+     *           fitness function shall be normalizing. The overall number of test
+     *           cases can be retrieved from
+     *           the `numberTestCases` field.
      */
     private MinimizingFitnessFunction<? extends Chromosome<?>> makeTestSuiteSizeFitnessFunction() {
         return (MinimizingFitnessFunction<Chromosome<?>>) c -> {
-            final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts =
-                    (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) c;
+            final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts = (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) c;
             final int selected = ts.selectedCount();
             return selected / (double) numberTestCases; // smaller is better
         };
     }
 
     /**
-     * Creates a new normalizing fitness function that measures the coverage of a given test suite chromosome.
+     * Creates a new normalizing fitness function that measures the coverage of a
+     * given test suite chromosome.
      *
      * @return the test suite coverage fitness function
-     * @apiNote The return type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
-     * @implSpec When implementing this method, you can instantiate your custom subclasses such as
-     * {@code FitnessFunction} as usual. No need to use the wildcard type "{@code ?}" yourself. The
-     * fitness function shall be normalizing. The overall number of lines in the SUT
-     * (system-under-test) can be retrieved from the `numberLines` field.
+     * @apiNote The return type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
+     * @implSpec When implementing this method, you can instantiate your custom
+     *           subclasses such as
+     *           {@code FitnessFunction} as usual. No need to use the wildcard type
+     *           "{@code ?}" yourself. The
+     *           fitness function shall be normalizing. The overall number of lines
+     *           in the SUT
+     *           (system-under-test) can be retrieved from the `numberLines` field.
      */
     private MaximizingFitnessFunction<? extends Chromosome<?>> makeTestSuiteCoverageFitnessFunction() {
         return (MaximizingFitnessFunction<Chromosome<?>>) c -> {
-            final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts =
-                    (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) c;
+            final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts = (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) c;
             final boolean[] covered = new boolean[numberLines];
             int coveredCount = 0;
             for (int ti : ts.selectedIndices()) {
@@ -126,9 +141,11 @@ public class AlgorithmBuilder {
      *
      * @param algorithm the algorithm to build
      * @return the algorithm
-     * @apiNote The return type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
+     * @apiNote The return type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
      */
     public GeneticAlgorithm<? extends Chromosome<?>> buildAlgorithm(final SearchAlgorithmType algorithm) {
         return switch (algorithm) {
@@ -138,26 +155,35 @@ public class AlgorithmBuilder {
     }
 
     /**
-     * Returns an instance of the NSGA-II search algorithm to find a solution for the test suite
-     * minimization problem. The algorithm is constructed using the fields of this class.
+     * Returns an instance of the NSGA-II search algorithm to find a solution for
+     * the test suite
+     * minimization problem. The algorithm is constructed using the fields of this
+     * class.
      *
      * @return the search algorithm
-     * @apiNote The return type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
-     * @implSpec When implementing this method, you can instantiate your custom subclasses such as
-     * {@code Mutation}, {@code Chromosome}, and {@code SearchAlgorithm} as usual. No need to use
-     * the wildcard type "{@code ?}" yourself. However, depending on the circumstances it might be
-     * necessary to add unchecked casts, e.g., when using the fitness function fields of this
-     * class.
+     * @apiNote The return type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
+     * @implSpec When implementing this method, you can instantiate your custom
+     *           subclasses such as
+     *           {@code Mutation}, {@code Chromosome}, and {@code SearchAlgorithm}
+     *           as usual. No need to use
+     *           the wildcard type "{@code ?}" yourself. However, depending on the
+     *           circumstances it might be
+     *           necessary to add unchecked casts, e.g., when using the fitness
+     *           function fields of this
+     *           class.
      */
     @SuppressWarnings("unchecked")
     private GeneticAlgorithm<? extends Chromosome<?>> buildNSGA2() {
         // Operators and generator
-        final var mutation = new de.uni_passau.fim.se2.sbse.suite_minimisation.mutation.TestSuiteMutation(random, Math.max(0.02, 1.0 / Math.max(2, numberTestCases)));
+        final var mutation = new de.uni_passau.fim.se2.sbse.suite_minimisation.mutation.TestSuiteMutation(random,
+                Math.max(0.02, 1.0 / Math.max(2, numberTestCases)));
         final var crossover = new de.uni_passau.fim.se2.sbse.suite_minimisation.crossover.TestSuiteCrossover(random);
         final var generator = new de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosomeGenerator(
-            numberTestCases, random, mutation, crossover);
+                numberTestCases, random, mutation, crossover);
 
         final var size = (MinimizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MinimizingFitnessFunction<?>) sizeFF;
         final var cov = (MaximizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MaximizingFitnessFunction<?>) coverageFF;
@@ -166,43 +192,57 @@ public class AlgorithmBuilder {
         final int populationSize = Math.min(100, Math.max(20, numberTestCases * 2));
 
         return new de.uni_passau.fim.se2.sbse.suite_minimisation.algorithms.NSGA2<>(
-            random, stoppingCondition, generator, mutation, crossover, cov, size, populationSize);
+                random, stoppingCondition, generator, mutation, crossover, cov, size, populationSize);
     }
 
     /**
-     * Returns an instance of the Random Search algorithm to find a solution for the test suite
-     * minimization problem. The algorithm is constructed using the fields of this class.
+     * Returns an instance of the Random Search algorithm to find a solution for the
+     * test suite
+     * minimization problem. The algorithm is constructed using the fields of this
+     * class.
      * <p>
-     * Instead of sampling a number of test suites at random and simply returning the best one, we
-     * consider all sampled test suites and determine all non-dominated ones, according to the
-     * objectives of line coverage and test suite size. This non-dominated set of solutions
+     * Instead of sampling a number of test suites at random and simply returning
+     * the best one, we
+     * consider all sampled test suites and determine all non-dominated ones,
+     * according to the
+     * objectives of line coverage and test suite size. This non-dominated set of
+     * solutions
      * represents the first Pareto-front.
      * <p>
-     * Note: The more samples to take, the longer it takes for Random Search to run. At some
-     * point, random search will run considerably longer than NSGA-II because the run time is
+     * Note: The more samples to take, the longer it takes for Random Search to run.
+     * At some
+     * point, random search will run considerably longer than NSGA-II because the
+     * run time is
      * dominated by fast non-dominated sort, which runs in O(samples * samples).
      *
      * @return the search algorithm
-     * @apiNote The return type uses a wildcard type "{@code ?}". This is because your custom
-     * subclass of {@code Chromosome} has not existed yet at the time of writing this code, so I
-     * couldn't specify it.
-     * @implSpec When implementing this method, you can instantiate your custom subclasses such as
-     * {@code Mutation}, {@code Chromosome}, and {@code SearchAlgorithm} as usual. No need to use
-     * the wildcard type "{@code ?}" yourself. However, depending on the circumstances it might be
-     * necessary to add unchecked casts, e.g., when using the fitness function fields of this
-     * class.
+     * @apiNote The return type uses a wildcard type "{@code ?}". This is because
+     *          your custom
+     *          subclass of {@code Chromosome} has not existed yet at the time of
+     *          writing this code, so I
+     *          couldn't specify it.
+     * @implSpec When implementing this method, you can instantiate your custom
+     *           subclasses such as
+     *           {@code Mutation}, {@code Chromosome}, and {@code SearchAlgorithm}
+     *           as usual. No need to use
+     *           the wildcard type "{@code ?}" yourself. However, depending on the
+     *           circumstances it might be
+     *           necessary to add unchecked casts, e.g., when using the fitness
+     *           function fields of this
+     *           class.
      */
     @SuppressWarnings("unchecked")
     private GeneticAlgorithm<? extends Chromosome<?>> buildRandomSearch() {
-        final var mutation = new de.uni_passau.fim.se2.sbse.suite_minimisation.mutation.TestSuiteMutation(random, Math.max(0.02, 1.0 / Math.max(2, numberTestCases)));
+        final var mutation = new de.uni_passau.fim.se2.sbse.suite_minimisation.mutation.TestSuiteMutation(random,
+                Math.max(0.02, 1.0 / Math.max(2, numberTestCases)));
         final var crossover = new de.uni_passau.fim.se2.sbse.suite_minimisation.crossover.TestSuiteCrossover(random);
         final var generator = new de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosomeGenerator(
-            numberTestCases, random, mutation, crossover);
+                numberTestCases, random, mutation, crossover);
 
         final var size = (MinimizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MinimizingFitnessFunction<?>) sizeFF;
         final var cov = (MaximizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MaximizingFitnessFunction<?>) coverageFF;
 
         return new de.uni_passau.fim.se2.sbse.suite_minimisation.algorithms.RandomSearch<>(
-            stoppingCondition, generator, cov, size);
+                stoppingCondition, generator, cov, size);
     }
 }

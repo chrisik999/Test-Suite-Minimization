@@ -19,9 +19,9 @@ public class RandomSearch<C extends Chromosome<C>> implements GeneticAlgorithm<C
     private final FitnessFunction<C> size;
 
     public RandomSearch(final StoppingCondition stoppingCondition,
-                        final ChromosomeGenerator<C> generator,
-                        final MaximizingFitnessFunction<C> coverage,
-                        final MinimizingFitnessFunction<C> size) {
+            final ChromosomeGenerator<C> generator,
+            final MaximizingFitnessFunction<C> coverage,
+            final MinimizingFitnessFunction<C> size) {
         this.stoppingCondition = stoppingCondition;
         this.generator = generator;
         this.cov = coverage;
@@ -55,10 +55,15 @@ public class RandomSearch<C extends Chromosome<C>> implements GeneticAlgorithm<C
         for (final C p : pop) {
             boolean dominated = false;
             for (final C q : pop) {
-                if (p == q) continue;
-                if (dominates(q, p)) { dominated = true; break; }
+                if (p == q)
+                    continue;
+                if (dominates(q, p)) {
+                    dominated = true;
+                    break;
+                }
             }
-            if (!dominated) front.add(p);
+            if (!dominated)
+                front.add(p);
         }
         return front;
     }

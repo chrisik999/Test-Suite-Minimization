@@ -18,7 +18,8 @@ public class TestSuiteCrossover implements Crossover<TestSuiteChromosome> {
         final boolean[] g1 = p1.getGenes();
         final boolean[] g2 = p2.getGenes();
 
-        if (g1.length != g2.length) throw new IllegalArgumentException("Parents length mismatch");
+        if (g1.length != g2.length)
+            throw new IllegalArgumentException("Parents length mismatch");
 
         final boolean[] c1 = new boolean[g1.length];
         final boolean[] c2 = new boolean[g2.length];
@@ -38,12 +39,13 @@ public class TestSuiteCrossover implements Crossover<TestSuiteChromosome> {
 
         return Pair.of(
                 new TestSuiteChromosome(c1, p1.getMutation(), p1.getCrossover()),
-                new TestSuiteChromosome(c2, p2.getMutation(), p2.getCrossover())
-        );
+                new TestSuiteChromosome(c2, p2.getMutation(), p2.getCrossover()));
     }
 
     private void ensureNonEmpty(final boolean[] genes) {
-        for (boolean g : genes) if (g) return;
+        for (boolean g : genes)
+            if (g)
+                return;
         genes[random.nextInt(genes.length)] = true;
     }
 }

@@ -1,6 +1,5 @@
 package de.uni_passau.fim.se2.sbse.suite_minimisation.selection;
 
-
 import de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.Chromosome;
 
 import java.util.*;
@@ -8,7 +7,8 @@ import java.util.*;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Implements a binary tournament selection operator that chooses individuals without replacement.
+ * Implements a binary tournament selection operator that chooses individuals
+ * without replacement.
  *
  * @param <C> the type of chromosomes
  */
@@ -36,7 +36,8 @@ public class BinaryTournamentSelection<C extends Chromosome<C>> implements Selec
     }
 
     /**
-     * Applies binary tournament selection without replacement to the given population.
+     * Applies binary tournament selection without replacement to the given
+     * population.
      *
      * @param population of chromosomes from which to select
      * @return the best individual in the tournament
@@ -46,9 +47,11 @@ public class BinaryTournamentSelection<C extends Chromosome<C>> implements Selec
     @Override
     public C apply(final List<C> population) throws NullPointerException, NoSuchElementException {
         Objects.requireNonNull(population);
-        if (population.isEmpty()) throw new NoSuchElementException("Empty population");
+        if (population.isEmpty())
+            throw new NoSuchElementException("Empty population");
 
-        if (population.size() == 1) return population.get(0);
+        if (population.size() == 1)
+            return population.get(0);
 
         // Choose two distinct individuals without replacement
         int i = random.nextInt(population.size());
