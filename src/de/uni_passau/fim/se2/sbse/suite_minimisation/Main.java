@@ -65,7 +65,7 @@ public class Main implements Callable<Integer> {
      * Fallback coverage of the full test suite (normalized 0..1).
      * Used to report a sensible value if no solutions are produced.
      */
-    private double baselineCoverage;
+    private static double baselineCoverage;
 
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Main()).execute(args);
@@ -369,7 +369,7 @@ public class Main implements Callable<Integer> {
         }
     }
 
-    public final class AlgorithmStats {
+    public static final class AlgorithmStats {
 
         private final SearchAlgorithmType algorithm;
         private final List<RepetitionStats> repetitionStats;
