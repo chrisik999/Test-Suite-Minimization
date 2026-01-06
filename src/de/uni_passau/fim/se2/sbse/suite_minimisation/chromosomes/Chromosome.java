@@ -7,15 +7,20 @@ import de.uni_passau.fim.se2.sbse.suite_minimisation.utils.SelfTyped;
 
 import java.util.Objects;
 
+//
 /**
- * Chromosomes define a gene representation (genotype) for valid solutions to a given optimization
+ * Chromosomes define a gene representation (genotype) for valid solutions to a
+ * given optimization
  * problem and can be mutated & crossed over to produce offspring.
  *
- * @param <C> the type of chromosomes produced as offspring by mutation and crossover
+ * @param <C> the type of chromosomes produced as offspring by mutation and
+ *            crossover
  * @author Sebastian Schweikl
- * @apiNote Usually, it is desired that chromosomes of type {@code C} produce offspring of the same
- * type {@code C}. This requirement can be enforced at compile time by specifying a recursive type
- * parameter, here: {@code C extends Chromosome<C>}.
+ * @apiNote Usually, it is desired that chromosomes of type {@code C} produce
+ *          offspring of the same
+ *          type {@code C}. This requirement can be enforced at compile time by
+ *          specifying a recursive type
+ *          parameter, here: {@code C extends Chromosome<C>}.
  */
 public abstract class Chromosome<C extends Chromosome<C>> implements SelfTyped<C> {
 
@@ -25,16 +30,20 @@ public abstract class Chromosome<C extends Chromosome<C>> implements SelfTyped<C
     private final Mutation<C> mutation;
 
     /**
-     * The crossover operator defining how to pair two chromosomes of the current type.
+     * The crossover operator defining how to pair two chromosomes of the current
+     * type.
      */
     private final Crossover<C> crossover;
 
     /**
-     * Constructs a new chromosome, using the given mutation and crossover operators for offspring
+     * Constructs a new chromosome, using the given mutation and crossover operators
+     * for offspring
      * creation.
      *
-     * @param mutation  a strategy that tells how to perform mutation, not {@code null}
-     * @param crossover a strategy that tells how to perform crossover, not {@code null}
+     * @param mutation  a strategy that tells how to perform mutation, not
+     *                  {@code null}
+     * @param crossover a strategy that tells how to perform crossover, not
+     *                  {@code null}
      * @throws NullPointerException if an argument is {@code null}
      */
     protected Chromosome(final Mutation<C> mutation, final Crossover<C> crossover)
@@ -44,18 +53,23 @@ public abstract class Chromosome<C extends Chromosome<C>> implements SelfTyped<C
     }
 
     /**
-     * Constructs a new chromosome, using the {@link Mutation#identity() identity mutation} and
-     * {@link Crossover#identity() identity crossover} operators for offspring creation.
+     * Constructs a new chromosome, using the {@link Mutation#identity() identity
+     * mutation} and
+     * {@link Crossover#identity() identity crossover} operators for offspring
+     * creation.
      *
-     * @apiNote This constructor primarily intended for use during unit testing, e.g., when aspects
-     * of an algorithm are tested that do not rely on a particular mutation or crossover operator.
+     * @apiNote This constructor primarily intended for use during unit testing,
+     *          e.g., when aspects
+     *          of an algorithm are tested that do not rely on a particular mutation
+     *          or crossover operator.
      */
     protected Chromosome() {
         this(Mutation.identity(), Crossover.identity());
     }
 
     /**
-     * Creates a copy of this chromosome that uses the same mutation and crossover operators as the
+     * Creates a copy of this chromosome that uses the same mutation and crossover
+     * operators as the
      * given {@code other} chromosome.
      *
      * @param other the chromosome to copy
@@ -87,7 +101,8 @@ public abstract class Chromosome<C extends Chromosome<C>> implements SelfTyped<C
     }
 
     /**
-     * Applies the mutation operator to this chromosome and returns the resulting offspring.
+     * Applies the mutation operator to this chromosome and returns the resulting
+     * offspring.
      *
      * @return the mutated chromosome
      * @apiNote Intended as syntactic sugar for {@link Mutation#apply}.
@@ -97,7 +112,8 @@ public abstract class Chromosome<C extends Chromosome<C>> implements SelfTyped<C
     }
 
     /**
-     * Applies the crossover operator to this chromosome and the given other given chromosome and
+     * Applies the crossover operator to this chromosome and the given other given
+     * chromosome and
      * returns the resulting offspring.
      *
      * @param other the chromosome with which to pair, not {@code null}
@@ -111,7 +127,8 @@ public abstract class Chromosome<C extends Chromosome<C>> implements SelfTyped<C
     }
 
     /**
-     * Creates a copy of this chromosome. Implementors should clearly indicate whether a shallow or
+     * Creates a copy of this chromosome. Implementors should clearly indicate
+     * whether a shallow or
      * deep copy is made.
      *
      * @return a copy of this chromosome
