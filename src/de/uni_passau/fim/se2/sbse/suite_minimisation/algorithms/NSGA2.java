@@ -58,16 +58,16 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
 
         while (!searchMustStop()) {
             // Parent selection: tournament using rank+crowding comparator
-            final Map<C, Integer> rank = new HashMap<>();
-            final Map<C, Double> crowd = new HashMap<>();
+            final Map<C, Integer> rank = new IdentityHashMap<>();
+            final Map<C, Double> crowd = new IdentityHashMap<>();
             final List<List<C>> fronts = fastNonDominatedSort(population, rank);
             for (List<C> f : fronts)
                 computeCrowdingDistance(f, crowd);
 
             final Comparator<C> crowdComparator = (a, b) -> {
                 // Comparator should return >0 if 'a' is better than 'b'
-                final int ra = rank.get(a);
-                final int rb = rank.get(b);
+                final int ra = rank.getOrDefault(a, Integer.MAX_VALUE);
+                final int rb = rank.getOrDefault(b, Integer.MAX_VALUE);
                 if (ra != rb)
                     return Integer.compare(rb, ra); // smaller rank is better
                 final double ca = crowd.getOrDefault(a, 0.0);
@@ -105,14 +105,14 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
             combined.addAll(population);
             combined.addAll(offspring);
 
-            final Map<C, Integer> rankAll = new HashMap<>();
+            final Map<C, Integer> rankAll = new IdentityHashMap<>();
             final List<List<C>> frontsAll = fastNonDominatedSort(combined, rankAll);
             population = new ArrayList<>(populationSize);
             for (List<C> front : frontsAll) {
                 if (population.size() + front.size() <= populationSize) {
                     population.addAll(front);
                 } else {
-                    final Map<C, Double> crowdFront = new HashMap<>();
+                    final Map<C, Double> crowdFront = new IdentityHashMap<>();
                     computeCrowdingDistance(front, crowdFront);
                     // Sort by crowding distance descending
                     front.sort((a, b) -> Double.compare(crowdFront.get(b), crowdFront.get(a)));
@@ -128,7 +128,7 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
         }
 
         // Return first front of final population
-        final Map<C, Integer> rank = new HashMap<>();
+        final Map<C, Integer> rank = new IdentityHashMap<>();
         final List<List<C>> fronts = fastNonDominatedSort(population, rank);
         return fronts.isEmpty() ? population : fronts.get(0);
     }
@@ -144,6 +144,12 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
         final int[] nDom = new int[n];
         final List<List<C>> fronts = new ArrayList<>();
         fronts.add(new ArrayList<>());
+
+        // Map individuals to indices using identity to avoid issues with equals()
+        final IdentityHashMap<C, Integer> idxMap = new IdentityHashMap<>();
+        for (int i = 0; i < n; i++) {
+            idxMap.put(pop.get(i), i);
+        }
 
         for (int i = 0; i < n; i++)
             S.add(new HashSet<>());
@@ -172,7 +178,7 @@ public class NSGA2<C extends Chromosome<C>> implements GeneticAlgorithm<C> {
         while (i < fronts.size()) {
             final List<C> next = new ArrayList<>();
             for (C ind : fronts.get(i)) {
-                final int pIndex = pop.indexOf(ind);
+                final int pIndex = idxMap.get(ind);
                 for (int q : S.get(pIndex)) {
                     nDom[q]--;
                     if (nDom[q] == 0) {
