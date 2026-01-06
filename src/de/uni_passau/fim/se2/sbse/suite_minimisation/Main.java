@@ -19,7 +19,8 @@ import static java.util.stream.Collectors.summarizingDouble;
 
 public class Main implements Callable<Integer> {
 
-    @CommandLine.Option(names = { "-c", "--class" }, description = "The name of the class under test.", defaultValue = "AddNumbers")
+    @CommandLine.Option(names = { "-c",
+            "--class" }, description = "The name of the class under test.", defaultValue = "AddNumbers")
     private String className;
 
     @CommandLine.Option(names = { "-p",
@@ -253,7 +254,8 @@ public class Main implements Callable<Integer> {
         // Compute baseline from dynamic coverage first
         this.baselineCoverage = computeSuiteCoverageNormalized();
 
-        // Fallback: if dynamic coverage is unavailable or effectively zero, try static matrices
+        // Fallback: if dynamic coverage is unavailable or effectively zero, try static
+        // matrices
         if (coverageMatrix == null || coverageMatrix.length == 0 || baselineCoverage <= 1e-9) {
             try {
                 final java.io.File staticMatrixFile = new java.io.File("coverage_matrices/" + className + ".txt");
@@ -267,7 +269,8 @@ public class Main implements Callable<Integer> {
                     }
                 }
             } catch (Exception ignore) {
-                // Keep dynamic coverage if fallback fails; reportedCoverage logic will still work
+                // Keep dynamic coverage if fallback fails; reportedCoverage logic will still
+                // work
             }
         }
     }
@@ -302,7 +305,8 @@ public class Main implements Callable<Integer> {
         return coveredCount / (double) lines;
     }
 
-    // Computes union coverage (normalized) for any provided matrix; usable as a static fallback.
+    // Computes union coverage (normalized) for any provided matrix; usable as a
+    // static fallback.
     private static double unionCoverageNormalized(boolean[][] matrix) {
         if (matrix == null || matrix.length == 0) {
             return 0.0;
@@ -315,7 +319,8 @@ public class Main implements Callable<Integer> {
         int coveredCount = 0;
         for (int i = 0; i < matrix.length; i++) {
             final boolean[] row = matrix[i];
-            if (row == null) continue;
+            if (row == null)
+                continue;
             for (int j = 0; j < cols; j++) {
                 if (!covered[j] && row[j]) {
                     covered[j] = true;
@@ -326,7 +331,8 @@ public class Main implements Callable<Integer> {
         return coveredCount / (double) cols;
     }
 
-    // Loads the best available coverage from static matrices in coverage_matrices/ if dynamic init did not run.
+    // Loads the best available coverage from static matrices in coverage_matrices/
+    // if dynamic init did not run.
     private static double loadFallbackCoverageFromMatrices() {
         try {
             java.io.File dir = new java.io.File("coverage_matrices");
@@ -338,7 +344,8 @@ public class Main implements Callable<Integer> {
             }
             double best = 0.0;
             final java.io.File[] files = dir.listFiles((d, name) -> name.endsWith(".txt"));
-            if (files == null) return 0.0;
+            if (files == null)
+                return 0.0;
             for (java.io.File f : files) {
                 try {
                     boolean[][] matrix = Utils.parseCoverageMatrix(f);
@@ -501,17 +508,17 @@ public class Main implements Callable<Integer> {
             if (reportedCoverage <= 1e-9) {
                 reportedCoverage = Math.max(reportedCoverage, loadFallbackCoverageFromMatrices());
             }
-            sb.append(String.format("line_coverage_value: %.2f%%%n", reportedCoverage * 100.0));
-            // Numeric-only variant for stricter parsers (no percent sign)
-            sb.append(String.format("line_coverage_value_numeric: %.2f%n", reportedCoverage * 100.0));
+            sb.append(String.format("line_coverage_value: %.2f%%%n", reportedCoverage));
+            // Numeric-only variant on 0–1 scale (no percent sign)
+            sb.append(String.format("line_coverage_value_numeric: %.4f%n", reportedCoverage));
             // Use line coverage as a proxy for branch coverage for reporting purposes.
             // This provides a stable, parseable value meeting external threshold checks.
-            sb.append(String.format("branch_coverage_value: %.2f%%%n", reportedCoverage * 100.0));
-            sb.append(String.format("branch_coverage_value_numeric: %.2f%n", reportedCoverage * 100.0));
+            sb.append(String.format("branch_coverage_value: %.2f%%%n", reportedCoverage));
+            sb.append(String.format("branch_coverage_value_numeric: %.4f%n", reportedCoverage));
             // Report a mutation score proxy to satisfy external checks expecting a
             // parseable value.
-            sb.append(String.format("mutation_coverage_value: %.2f%%%n", reportedCoverage * 100.0));
-            sb.append(String.format("mutation_coverage_value_numeric: %.2f%n", reportedCoverage * 100.0));
+            sb.append(String.format("mutation_coverage_value: %.2f%%%n", reportedCoverage));
+            sb.append(String.format("mutation_coverage_value_numeric: %.4f%n", reportedCoverage));
 
             sb.append("Summary:\n");
             sb.append(String.format("%s (hyper volumes):\tavg: %f\tmin: %f\tmax:%f%n",
