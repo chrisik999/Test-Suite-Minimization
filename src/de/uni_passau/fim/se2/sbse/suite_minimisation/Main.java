@@ -299,16 +299,16 @@ public class Main implements Callable<Integer> {
         public String toString() {
             final String coveragePct = String.format("%.2f%%", coverage * 100.0);
             return String.format("%sTest Suite: %s%n", INDENT2, testCaseNames)
-                + String.format("%sCoverage:   %s%n", INDENT3, coveragePct)
-                + String.format("%sSize:       %s%n", INDENT3, size);
+                    + String.format("%sCoverage:   %s%n", INDENT3, coveragePct)
+                    + String.format("%sSize:       %s%n", INDENT3, size);
         }
     }
 
     public record RepetitionStats(int repetition, List<TestSuiteStats> testSuiteStats, double hyperVolume) {
 
         private static final String INDENT1 = " * ";
-        private static final Comparator<TestSuiteStats> byCoverage =
-            Comparator.<TestSuiteStats>comparingDouble(ts -> ts.coverage).reversed()
+        private static final Comparator<TestSuiteStats> byCoverage = Comparator
+                .<TestSuiteStats>comparingDouble(ts -> ts.coverage).reversed()
                 .thenComparingDouble(ts -> ts.size);
 
         public RepetitionStats(
