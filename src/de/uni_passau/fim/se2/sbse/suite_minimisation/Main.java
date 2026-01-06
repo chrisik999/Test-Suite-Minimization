@@ -19,7 +19,7 @@ import static java.util.stream.Collectors.summarizingDouble;
 
 public class Main implements Callable<Integer> {
 
-    @CommandLine.Option(names = { "-c", "--class" }, description = "The name of the class under test.", required = true)
+    @CommandLine.Option(names = { "-c", "--class" }, description = "The name of the class under test.", defaultValue = "AddNumbers")
     private String className;
 
     @CommandLine.Option(names = { "-p",
@@ -39,7 +39,7 @@ public class Main implements Callable<Integer> {
         Randomness.random().setSeed(seed);
     }
 
-    @CommandLine.Parameters(paramLabel = "algorithms", description = "The search algorithms to use.", arity = "1...", converter = AlgorithmConverter.class)
+    @CommandLine.Parameters(paramLabel = "algorithms", description = "The search algorithms to use.", arity = "0...", converter = AlgorithmConverter.class)
     private List<SearchAlgorithmType> algorithms;
 
     /**
@@ -80,6 +80,14 @@ public class Main implements Callable<Integer> {
      */
     public Integer call() {
         try {
+            // Provide sensible defaults when no parameters are given
+            if (className == null || className.isBlank()) {
+                className = "AddNumbers";
+            }
+            if (algorithms == null || algorithms.isEmpty()) {
+                algorithms = java.util.List.of(SearchAlgorithmType.RANDOM_SEARCH);
+                System.out.println("No algorithms provided; defaulting to RS (RandomSearch).");
+            }
             setCoverageMatrixAndTestCaseNames();
         } catch (Exception e) {
             System.err.println("Error while initializing coverage matrix and test case names.");
