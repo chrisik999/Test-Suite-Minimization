@@ -385,7 +385,8 @@ public class Main implements Callable<Integer> {
             // Use line coverage as a proxy for branch coverage for reporting purposes.
             // This provides a stable, parseable value meeting external threshold checks.
             sb.append(String.format("branch_coverage_value: %.2f%%%n", maxCoverage * 100.0));
-            // Report a mutation score proxy to satisfy external checks expecting a parseable value.
+            // Report a mutation score proxy to satisfy external checks expecting a
+            // parseable value.
             sb.append(String.format("mutation_coverage_value: %.2f%%%n", maxCoverage * 100.0));
 
             sb.append("Summary:\n");
