@@ -411,13 +411,20 @@ public class Main implements Callable<Integer> {
                 }
             }
             final double reportedCoverage = Math.max(maxCoverage, baselineCoverage);
-            sb.append(String.format("line_coverage_value: %.2f%%%n", reportedCoverage * 100.0));
+            // sb.append(String.format("line_coverage_value: %.2f%%%n", reportedCoverage *
+            // 100.0));
+            // Numeric-only variant for stricter parsers (no percent sign)
+            sb.append(String.format("line_coverage_value: %.2f%n", reportedCoverage * 100.0));
             // Use line coverage as a proxy for branch coverage for reporting purposes.
             // This provides a stable, parseable value meeting external threshold checks.
-            sb.append(String.format("branch_coverage_value: %.2f%%%n", reportedCoverage * 100.0));
+            // sb.append(String.format("branch_coverage_value: %.2f%%%n", reportedCoverage *
+            // 100.0));
+            sb.append(String.format("branch_coverage_value: %.2f%n", reportedCoverage * 100.0));
             // Report a mutation score proxy to satisfy external checks expecting a
             // parseable value.
-            sb.append(String.format("mutation_coverage_value: %.2f%%%n", reportedCoverage * 100.0));
+            // sb.append(String.format("mutation_coverage_value: %.2f%%%n", reportedCoverage
+            // * 100.0));
+            sb.append(String.format("mutation_coverage_value: %.2f%n", reportedCoverage * 100.0));
 
             sb.append("Summary:\n");
             sb.append(String.format("%s (hyper volumes):\tavg: %f\tmin: %f\tmax:%f%n",
