@@ -45,6 +45,22 @@ public class BinaryTournamentSelection<C extends Chromosome<C>> implements Selec
      */
     @Override
     public C apply(final List<C> population) throws NullPointerException, NoSuchElementException {
-        throw new UnsupportedOperationException("Implement me!");
+        Objects.requireNonNull(population);
+        if (population.isEmpty()) throw new NoSuchElementException("Empty population");
+
+        if (population.size() == 1) return population.get(0);
+
+        // Choose two distinct individuals without replacement
+        int i = random.nextInt(population.size());
+        int j;
+        do {
+            j = random.nextInt(population.size());
+        } while (j == i);
+
+        final C a = population.get(i);
+        final C b = population.get(j);
+
+        // comparator returns >0 if first is better
+        return comparator.compare(a, b) >= 0 ? a : b;
     }
 }

@@ -74,7 +74,12 @@ public class AlgorithmBuilder {
      * the `numberTestCases` field.
      */
     private MinimizingFitnessFunction<? extends Chromosome<?>> makeTestSuiteSizeFitnessFunction() {
-        throw new UnsupportedOperationException("Implement me!");
+        return (MinimizingFitnessFunction<Chromosome<?>>) c -> {
+            final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts =
+                    (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) c;
+            final int selected = ts.selectedCount();
+            return selected / (double) numberTestCases; // smaller is better
+        };
     }
 
     /**
@@ -90,7 +95,22 @@ public class AlgorithmBuilder {
      * (system-under-test) can be retrieved from the `numberLines` field.
      */
     private MaximizingFitnessFunction<? extends Chromosome<?>> makeTestSuiteCoverageFitnessFunction() {
-        throw new UnsupportedOperationException("Implement me!");
+        return (MaximizingFitnessFunction<Chromosome<?>>) c -> {
+            final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts =
+                    (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) c;
+            final boolean[] covered = new boolean[numberLines];
+            int coveredCount = 0;
+            for (int ti : ts.selectedIndices()) {
+                final boolean[] row = coverageMatrix[ti];
+                for (int j = 0; j < numberLines; j++) {
+                    if (!covered[j] && row[j]) {
+                        covered[j] = true;
+                        coveredCount++;
+                    }
+                }
+            }
+            return coveredCount / (double) numberLines;
+        };
     }
 
     public MinimizingFitnessFunction<? extends Chromosome<?>> getSizeFF() {
@@ -133,7 +153,20 @@ public class AlgorithmBuilder {
      */
     @SuppressWarnings("unchecked")
     private GeneticAlgorithm<? extends Chromosome<?>> buildNSGA2() {
-        throw new UnsupportedOperationException("Implement me!");
+        // Operators and generator
+        final var mutation = new de.uni_passau.fim.se2.sbse.suite_minimisation.mutation.TestSuiteMutation(random, Math.max(0.02, 1.0 / Math.max(2, numberTestCases)));
+        final var crossover = new de.uni_passau.fim.se2.sbse.suite_minimisation.crossover.TestSuiteCrossover(random);
+        final var generator = new de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosomeGenerator(
+            numberTestCases, random, mutation, crossover);
+
+        final var size = (MinimizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MinimizingFitnessFunction<?>) sizeFF;
+        final var cov = (MaximizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MaximizingFitnessFunction<?>) coverageFF;
+
+        // Select a reasonable population size
+        final int populationSize = Math.min(100, Math.max(20, numberTestCases * 2));
+
+        return new de.uni_passau.fim.se2.sbse.suite_minimisation.algorithms.NSGA2<>(
+            random, stoppingCondition, generator, mutation, crossover, cov, size, populationSize);
     }
 
     /**
@@ -161,6 +194,15 @@ public class AlgorithmBuilder {
      */
     @SuppressWarnings("unchecked")
     private GeneticAlgorithm<? extends Chromosome<?>> buildRandomSearch() {
-        throw new UnsupportedOperationException("Implement me!");
+        final var mutation = new de.uni_passau.fim.se2.sbse.suite_minimisation.mutation.TestSuiteMutation(random, Math.max(0.02, 1.0 / Math.max(2, numberTestCases)));
+        final var crossover = new de.uni_passau.fim.se2.sbse.suite_minimisation.crossover.TestSuiteCrossover(random);
+        final var generator = new de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosomeGenerator(
+            numberTestCases, random, mutation, crossover);
+
+        final var size = (MinimizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MinimizingFitnessFunction<?>) sizeFF;
+        final var cov = (MaximizingFitnessFunction<de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome>) (MaximizingFitnessFunction<?>) coverageFF;
+
+        return new de.uni_passau.fim.se2.sbse.suite_minimisation.algorithms.RandomSearch<>(
+            stoppingCondition, generator, cov, size);
     }
 }

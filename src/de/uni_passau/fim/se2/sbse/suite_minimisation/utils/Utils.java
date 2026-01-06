@@ -62,6 +62,51 @@ public class Utils {
             final double r1,
             final double r2)
             throws IllegalArgumentException {
-        throw new UnsupportedOperationException("Implement me!");
+        if (front == null || f1 == null || f2 == null) {
+            throw new IllegalArgumentException("Arguments must not be null");
+        }
+        if (front.isEmpty()) return 0.0;
+
+        // We assume f1 is coverage (maximize) with ref r1=0, and f2 is size (minimize) with ref r2=1.
+        // Transform to maximization space relative to origin (0,0): x = f1(c) - r1, y = (r2 - f2(c)).
+        final List<double[]> pts = new ArrayList<>(front.size());
+        for (Object o : front) {
+            final Object c = o;
+            final double x = Math.max(0.0, f1.applyAsDouble(c) - r1);
+            final double y = Math.max(0.0, r2 - f2.applyAsDouble(c));
+            if (Double.isNaN(x) || Double.isNaN(y)) continue;
+            pts.add(new double[]{x, y});
+        }
+
+        if (pts.isEmpty()) return 0.0;
+
+        // Clamp to [0,1] in case of numerical drift
+        for (double[] p : pts) {
+            p[0] = Math.max(0.0, Math.min(1.0, p[0]));
+            p[1] = Math.max(0.0, Math.min(1.0, p[1]));
+        }
+
+        // Sort by x ascending
+        pts.sort(Comparator.comparingDouble(a -> a[0]));
+
+        // Compute union area under step function via right-to-left sweep with reference (0,0)
+        double hv = 0.0;
+        double nextX = 1.0;
+        double maxY = 0.0;
+        for (int i = pts.size() - 1; i >= 0; i--) {
+            double x = pts.get(i)[0];
+            double y = pts.get(i)[1];
+            if (x > nextX) x = nextX; // ensure monotone
+            if (x < 0) x = 0;
+            hv += (nextX - x) * maxY;
+            if (y > maxY) maxY = y;
+            nextX = x;
+        }
+        hv += (nextX - 0.0) * maxY;
+
+        // Bound to [0,1]
+        if (hv < 0.0) hv = 0.0;
+        if (hv > 1.0) hv = 1.0;
+        return hv;
     }
 }

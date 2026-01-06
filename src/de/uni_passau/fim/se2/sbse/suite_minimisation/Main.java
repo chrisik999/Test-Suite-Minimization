@@ -175,7 +175,14 @@ public class Main implements Callable<Integer> {
      */
     @SuppressWarnings("unchecked")
     List<String> getTestCaseNamesFrom(final Chromosome<?> testSuiteChromosome) {
-        throw new UnsupportedOperationException("Implement me!");
+        final de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome ts =
+                (de.uni_passau.fim.se2.sbse.suite_minimisation.chromosomes.TestSuiteChromosome) testSuiteChromosome;
+        final var idx = ts.selectedIndices();
+        final var names = new ArrayList<String>(idx.size());
+        for (int i : idx) {
+            names.add(testCases[i]);
+        }
+        return names;
     }
 
     /**
@@ -192,7 +199,8 @@ public class Main implements Callable<Integer> {
      */
     @SuppressWarnings("unchecked")
     double getCoverageOf(final Chromosome<?> testSuiteChromosome) {
-        throw new UnsupportedOperationException("Implement me!");
+        final var ff = (FitnessFunction<Chromosome<?>>) algorithmBuilder.getCoverageFF();
+        return ff.applyAsDouble((Chromosome<?>) testSuiteChromosome);
     }
 
     /**
@@ -209,7 +217,8 @@ public class Main implements Callable<Integer> {
      */
     @SuppressWarnings("unchecked")
     double getSizeOf(final Chromosome<?> testSuiteChromosome) {
-        throw new UnsupportedOperationException("Implement me!");
+        final var ff = (FitnessFunction<Chromosome<?>>) algorithmBuilder.getSizeFF();
+        return ff.applyAsDouble((Chromosome<?>) testSuiteChromosome);
     }
 
 
